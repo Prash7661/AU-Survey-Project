@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="robots" content="noindex">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <script src="https://unpkg.com/survey-core@2.2.5/survey.core.min.js"></script>
+    <script src="https://unpkg.com/survey-core@2.2.5/survey.i18n.min.js"></script>
+    <script src="https://unpkg.com/survey-core@2.2.5/themes/index.min.js"></script>
+    <script src="https://unpkg.com/survey-js-ui@2.2.5/survey-js-ui.min.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/survey-core@2.2.5/survey-core.min.css" />
+    
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+        
+        .loading {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        
+        .loading-text {
+            padding: 20px;
+            background: #fff;
+            border-radius: 5px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+        }
+        
+        .error-message {
+            color: red;
+            text-align: center;
+            padding: 20px;
+            max-width: 600px;
+            margin: 100px auto;
+        }
+    </style>
+</head>
+<body>
+    <div id="loadingIndicator" class="loading">
+        <div class="loading-text">Loading survey from surveyjsonraw...</div>
+    </div>
+    
+    <div id="errorContainer" style="display: none;"></div>
+    
+    <div id="surveyElement" style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; min-height: 100%; height:100%"></div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Get the survey ID from the URL
+            const urlParams = new URLSearchParams(window.location.search);
+            const surveyId = urlParams.get('id');
+            
+            if (!surveyId) {
+                showError("No survey ID provided. Please check the URL and try again.");
+                return;
+            }
+            
+            // Fetch the survey data from the surveyjsonraw column in Data Extension
+            fetchSurveyDataFromRaw(surveyId);
+        });
+        
+        function showError(message) {
+            document.getElementById('loadingIndicator').style.display = 'none';
+            const errorContainer = document.getElementById('errorContainer');
+            errorContainer.style.display = 'block';
+            errorContainer.innerHTML = `<div class="error-message">${message}</div>`;
+        }
+        
+        function fetchSurveyDataFromRaw(surveyId) {
+            // MAIN CHANGE: Updated API endpoint to fetch from surveyjsonraw column
+            // Added 'column=surveyjsonraw' parameter to specify the raw JSON column
+            fetch(`https://online.syngenta.com/getSurveyJSData?id=${surveyId}&column=surveyjsonraw`, {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error('Failed to fetch survey data from surveyjsonraw column');
+                }
+                return response.json();
+            })
+            .then(data => {
+                if (!data) {
+                    throw new Error('Invalid survey data received from surveyjsonraw column');
+                }
+                
+                // Parse the survey JSON from surveyjsonraw if needed
+                let surveyDataFromRaw;
+                try {
+                    // If data is already parsed by response.json(), we might not need to parse again
+                    // Only parse if it's still a string from surveyjsonraw
+                    if (typeof data === 'string') {
+                        surveyDataFromRaw = JSON.parse(data);
+                    } else {
+                        surveyDataFromRaw = data;
+                    }
+                    console.log("Parsed survey data from surveyjsonraw column:", surveyDataFromRaw);
+                } catch (e) {
+                    console.error("Error parsing survey JSON from surveyjsonraw:", e);
+                    throw new Error('Invalid survey format in surveyjsonraw column');
+                }
+                
+                // Initialize and render the survey with data from surveyjsonraw
+                initializeSurveyFromRaw(surveyDataFromRaw);
+            })
+            .catch(error => {
+                console.error('Error fetching from surveyjsonraw column:', error);
+                showError(`Failed to load survey from surveyjsonraw: ${error.message}`);
+            });
+        }
+        
+        function initializeSurveyFromRaw(surveyJsonFromRaw) {
+            try {
+                // Hide loading indicator
+                document.getElementById('loadingIndicator').style.display = 'none';
+                
+                // Create the survey model using data from surveyjsonraw
+                const survey = new Survey.Model(surveyJsonFromRaw);
+                
+                // Apply a theme (optional)
+                // const theme = Survey.StylesManager.applyTheme("defaultV2");
+                
+                // Handle survey completion
+                survey.onComplete.add((sender, options) => {
+                    console.log("Survey results from surveyjsonraw:", JSON.stringify(sender.data, null, 3));
+                    
+                    // Send the survey results to Marketing Cloud with surveyjsonraw reference
+                    saveSurveyResultsFromRaw(surveyId, sender.data);
+                });
+                
+                // Render the survey loaded from surveyjsonraw
+                survey.render(document.getElementById("surveyElement"));
+            } catch (error) {
+                console.error("Error initializing survey from surveyjsonraw:", error);
+                showError(`Failed to initialize survey from surveyjsonraw: ${error.message}`);
+            }
+        }
+        
+        function saveSurveyResultsFromRaw(surveyId, results) {
+            // This function sends the survey results back to Marketing Cloud
+            // Updated to track that data came from surveyjsonraw column
+            const resultDataFromRaw = {
+                surveyId: surveyId,
+                results: results,
+                completedAt: new Date().toISOString(),
+                sourceColumn: 'surveyjsonraw', // Explicitly track that this came from surveyjsonraw
+                dataSource: 'surveyjsonraw_column' // Additional tracking for surveyjsonraw
+            };
+            
+            fetch('https://online.syngenta.com/saveSurveyResults', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(resultDataFromRaw)
+            })
+            .then(response => response.json())
+            .then(data => {
+                console.log('Results from surveyjsonraw saved successfully:', data);
+                // You could redirect to a thank you page here if needed
+            })
+            .catch(error => {
+                console.error('Error saving results from surveyjsonraw:', error);
+                alert('There was an error saving your responses from surveyjsonraw. Please try again.');
+            });
+        }
+    </script>
+</body>
+</html>

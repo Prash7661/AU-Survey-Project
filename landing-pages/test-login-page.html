@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Syngenta Survey Portal</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f8f9fa;
+            min-height: 100vh;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+        
+        .logo-section {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .syngenta-logo {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+        
+        .description {
+            color: #6b7280;
+            font-size: 18px;
+            font-weight: 400;
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.5;
+        }
+        
+        .page {
+            display: none;
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        .page.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .auth-container {
+            max-width: 450px;
+            margin: 0 auto;
+            background: white;
+            padding: 50px 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            border: 1px solid #e5e7eb;
+        }
+        
+        .welcome-section {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .welcome-title {
+            font-size: 24px;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 8px;
+        }
+        
+        .welcome-subtitle {
+            color: #6b7280;
+            font-size: 16px;
+            font-weight: 400;
+        }
+        
+        .auth-tabs {
+            display: flex;
+            margin-bottom: 30px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        
+        .auth-tab {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            background: none;
+            border: none;
+            font-size: 16px;
+            font-weight: 500;
+            color: #6b7280;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+        
+        .auth-tab.active {
+            color: #1f2937;
+            border-bottom-color: #22c55e;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            color: #374151;
+            font-weight: 500;
+            font-size: 14px;
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 1px solid #d1d5db;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: #fff;
+        }
+        
+        .form-input:focus {
+            outline: none;
+            border-color: #22c55e;
+            box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.1);
+        }
+        
+        .form-input::placeholder {
+            color: #9ca3af;
+        }
+        
+        .password-field {
+            position: relative;
+        }
+        
+        .password-toggle {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: #6b7280;
+            font-size: 18px;
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 14px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+        
+        .btn-primary {
+            background: #22c55e;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #16a34a;
+            transform: translateY(-1px);
+        }
+        
+        .btn-secondary {
+            background: #22c55e;
+            color: white;
+            padding: 16px 32px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(34, 197, 94, 0.3);
+        }
+        
+        .btn-secondary:hover {
+            background: #16a34a;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(34, 197, 94, 0.4);
+        }
+        
+        .dashboard-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            border: 1px solid #e5e7eb;
+        }
+        
+        .dashboard-title {
+            color: #1f2937;
+            font-size: 28px;
+            margin-bottom: 30px;
+            text-align: center;
+            font-weight: 600;
+        }
+        
+        .create-survey-section {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 40px;
+            background: #f9fafb;
+            border-radius: 12px;
+            border: 1px solid #e5e7eb;
+        }
+        
+        .no-preview {
+            color: #6b7280;
+            font-size: 16px;
+            font-style: italic;
+            margin-top: 20px;
+        }
+        
+        .surveys-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 30px;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            border: 1px solid #e5e7eb;
+        }
+        
+        .surveys-table th {
+            background: #f9fafb;
+            color: #374151;
+            padding: 16px 12px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 14px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        
+        .surveys-table td {
+            padding: 16px 12px;
+            border-bottom: 1px solid #f3f4f6;
+            vertical-align: middle;
+            font-size: 14px;
+        }
+        
+        .surveys-table tr:hover {
+            background: #f9fafb;
+        }
+        
+        .action-btn {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            margin: 0 2px;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-edit {
+            background: #f59e0b;
+            color: white;
+        }
+        
+        .btn-view {
+            background: #3b82f6;
+            color: white;
+        }
+        
+        .btn-delete {
+            background: #ef4444;
+            color: white;
+        }
+        
+        .action-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+        }
+        
+        .logout-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: transparent;
+            color: #6b7280;
+            border: 1px solid #d1d5db;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        
+        .logout-btn:hover {
+            background: #f3f4f6;
+            color: #374151;
+        }
+        
+        .error-message {
+            color: #ef4444;
+            font-size: 12px;
+            margin-top: 5px;
+            display: none;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #6b7280;
+            font-style: italic;
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            color: #6b7280;
+            font-size: 14px;
+        }
+        
+        .user-info-display {
+            position: absolute;
+            top: 70px;
+            right: 20px;
+            background: #f8f9fa;
+            padding: 10px 15px;
+            border-radius: 8px;
+            border: 1px solid #dee2e6;
+            font-size: 12px;
+            color: #6c757d;
+            display: none;
+        }
+        
+        .user-info-display strong {
+            color: #495057;
+        }
+        
+        .refresh-btn {
+            background: #6b7280;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-left: 20px;
+            transition: all 0.3s ease;
+        }
+        
+        .refresh-btn:hover {
+            background: #4b5563;
+            transform: translateY(-1px);
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px 15px;
+            }
+            
+            .auth-container {
+                padding: 30px 25px;
+            }
+            
+            .logo-text {
+                font-size: 36px;
+            }
+            
+            .surveys-table {
+                font-size: 12px;
+            }
+            
+            .surveys-table th,
+            .surveys-table td {
+                padding: 8px 6px;
+            }
+            
+            .action-btn {
+                padding: 4px 8px;
+                font-size: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <button class="logout-btn" onclick="logout()" id="logoutBtn" style="display: none;">Logout</button>
+        
+        <!-- User Info Display -->
+        <div class="user-info-display" id="userInfoDisplay">
+            <div><strong>User:</strong> <span id="currentUsername">-</span></div>
+            <div><strong>Country:</strong> <span id="currentCountry">-</span></div>
+            <div><strong>BU:</strong> <span id="currentBU">-</span></div>
+        </div>
+        
+        <!-- Logo Section (appears on all pages) -->
+        <div class="logo-section">
+            <div class="syngenta-logo">
+                <img src="https://trinity.syngentagroup.com/m/46640f7f55eaed74/original/Syngentagrouplogoinenglish-png.png" alt="syngenta logo" width="250" height="100">
+            </div>
+            <div class="description" id="pageDescription">
+                Transform your survey concepts into actionable insights.<br>
+                Create, manage, and analyze surveys with precision and ease.
+            </div>
+        </div>
+        
+        <!-- Auth Pages (Sign Up & Login) -->
+        <div class="page active" id="authPage">
+            <div class="auth-container">
+                <div class="welcome-section">
+                    <h2 class="welcome-title">Welcome</h2>
+                    <p class="welcome-subtitle">Sign in to your account or create a new one</p>
+                </div>
+                
+                <div class="auth-tabs">
+                    <button class="auth-tab" id="loginTab" onclick="showLogin()">Sign In</button>
+                    <button class="auth-tab active" id="signupTab" onclick="showSignup()">Sign Up</button>
+                </div>
+                
+                <!-- Sign Up Form -->
+                <div id="signupForm" class="auth-form">
+                    <form id="signupFormElement">
+                        <div class="form-group">
+                            <label class="form-label" for="signupUsername">Username</label>
+                            <input type="text" class="form-input" id="signupUsername" placeholder="Enter your username" required>
+                            <div class="error-message" id="usernameError">Username is required</div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label" for="signupPassword">Password</label>
+                            <div class="password-field">
+                                <input type="password" class="form-input" id="signupPassword" placeholder="Enter your password" required>
+                                <button type="button" class="password-toggle" onclick="togglePassword('signupPassword')">👁</button>
+                            </div>
+                            <div class="error-message" id="passwordError">Password is required</div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label" for="confirmPassword">Confirm Password</label>
+                            <div class="password-field">
+                                <input type="password" class="form-input" id="confirmPassword" placeholder="Confirm your password" required>
+                                <button type="button" class="password-toggle" onclick="togglePassword('confirmPassword')">👁</button>
+                            </div>
+                            <div class="error-message" id="confirmError">Passwords do not match</div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label" for="signupCountry">Country</label>
+                            <select class="form-input" id="signupCountry" required>
+                                <option value="">Select Country</option>
+                                <option value="USA">USA</option>
+                                <option value="Canada">Canada</option>
+                                <option value="Brazil">Brazil</option>
+                                <option value="Argentina">Argentina</option>
+                                <option value="UK">UK</option>
+                                <option value="Germany">Germany</option>
+                                <option value="France">France</option>
+                                <option value="India">India</option>
+                                <option value="China">China</option>
+                                <option value="Australia">Australia</option>
+                            </select>
+                            <div class="error-message" id="countryError">Country is required</div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label" for="signupBU">Business Unit</label>
+                            <select class="form-input" id="signupBU" required>
+                                <option value="">Select Business Unit</option>
+                                <option value="Seeds">Seeds</option>
+                                <option value="Crop Protection">Crop Protection</option>
+                                <option value="Digital">Digital</option>
+                                <option value="R&D">R&D</option>
+                                <option value="Commercial">Commercial</option>
+                                <option value="Operations">Operations</option>
+                            </select>
+                            <div class="error-message" id="buError">Business Unit is required</div>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary">Sign Up</button>
+                    </form>
+                </div>
+                
+                <!-- Login Form -->
+                <div id="loginForm" class="auth-form" style="display: none;">
+                    <form id="loginFormElement">
+                        <div class="form-group">
+                            <label class="form-label" for="loginUsername">Username</label>
+                            <input type="text" class="form-input" id="loginUsername" placeholder="Enter your username" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label" for="loginPassword">Password</label>
+                            <div class="password-field">
+                                <input type="password" class="form-input" id="loginPassword" placeholder="Enter your password" required>
+                                <button type="button" class="password-toggle" onclick="togglePassword('loginPassword')">👁</button>
+                            </div>
+                            <div class="error-message" id="loginError">Invalid username or password</div>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-primary">Sign In</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Dashboard Page (After Login) -->
+        <div class="page" id="loginDashboard">
+            <div class="dashboard-container">
+                <h2 class="dashboard-title">Survey Management Dashboard</h2>
+                
+                <div class="create-survey-section">
+                    <button class="btn btn-secondary" onclick="createSurvey()" style="width: auto;">Create New Survey</button>
+                    <button class="refresh-btn" onclick="loadSurveys()">Refresh Surveys</button>
+                </div>
+                
+                <!-- Survey Table -->
+                <table class="surveys-table" id="surveysTable">
+                    <thead>
+                        <tr>
+                            <th>Survey Name</th>
+                            <th>Survey ID</th>
+                            <th>Created Date</th>
+                            <th>BU</th>
+                            <th>Country</th>
+                            <th>Created By</th>
+                            <th>Edit</th>
+                            <th>View</th>
+                            <th>Delete</th>
+                        </tr>
+                    </thead>
+                    <tbody id="surveysTableBody">
+                        <tr>
+                            <td colspan="9" class="loading">Loading surveys...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>© 2025 Syngenta. All rights reserved.</p>
+        </div>
+    </div>
+    
+    <script>
+        // Global variables to store user data
+        let currentUser = null;
+        let userDetails = null;
+        
+        // Function to save user details to memory (localStorage removed)
+        function saveUserDetailsToMemory(userDetails) {
+            try {
+                window.userData = userDetails;
+                console.log('User details saved to memory:', userDetails);
+            } catch (e) {
+                console.error('Error saving user details to memory:', e);
+            }
+        }
+        
+        // Function to get user details from memory
+        function getUserDetailsFromMemory() {
+            try {
+                return window.userData || null;
+            } catch (e) {
+                console.error('Error getting user details from memory:', e);
+            }
+            return null;
+        }
+        
+        // Function to clear user details from memory
+        function clearUserDetailsFromMemory() {
+            try {
+                window.userData = null;
+                console.log('User details cleared from memory');
+            } catch (e) {
+                console.error('Error clearing user details from memory:', e);
+            }
+        }
+        
+        // Function to display user info
+        function displayUserInfo(userInfo) {
+            if (userInfo) {
+                document.getElementById('currentUsername').textContent = userInfo.username || '-';
+                document.getElementById('currentCountry').textContent = userInfo.country || '-';
+                document.getElementById('currentBU').textContent = userInfo.bu || '-';
+                document.getElementById('userInfoDisplay').style.display = 'block';
+            } else {
+                document.getElementById('userInfoDisplay').style.display = 'none';
+            }
+        }
+        
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            document.getElementById(pageId).classList.add('active');
+            
+            const logoutBtn = document.getElementById('logoutBtn');
+            if (pageId === 'loginDashboard') {
+                logoutBtn.style.display = 'block';
+                // Display user info when showing dashboard
+                displayUserInfo(userDetails);
+                // Load surveys when showing dashboard
+                loadSurveys();
+            } else {
+                logoutBtn.style.display = 'none';
+                // Hide user info when not on dashboard
+                displayUserInfo(null);
+            }
+        }
+        
+        function showSignup() {
+            document.getElementById('signupForm').style.display = 'block';
+            document.getElementById('loginForm').style.display = 'none';
+            document.getElementById('signupTab').classList.add('active');
+            document.getElementById('loginTab').classList.remove('active');
+        }
+        
+        function showLogin() {
+            document.getElementById('signupForm').style.display = 'none';
+            document.getElementById('loginForm').style.display = 'block';
+            document.getElementById('loginTab').classList.add('active');
+            document.getElementById('signupTab').classList.remove('active');
+        }
+        
+        function logout() {
+            currentUser = null;
+            userDetails = null;
+            // Clear memory storage
+            clearUserDetailsFromMemory();
+            showPage('authPage');
+            showLogin();
+            document.getElementById('loginUsername').value = '';
+            document.getElementById('loginPassword').value = '';
+            // Clear survey table
+            document.getElementById('surveysTableBody').innerHTML = '<tr><td colspan="9" style="text-align:center; color:#6b7280; font-style:italic;">No surveys available</td></tr>';
+        }
+        
+        function createSurvey() {
+            if (!currentUser) {
+                alert('Please log in first');
+                return;
+            }
+            
+            // Verify user details are in memory
+            const storedUserDetails = getUserDetailsFromMemory();
+            if (!storedUserDetails) {
+                alert('User session expired. Please log in again.');
+                logout();
+                return;
+            }
+            
+            // Open survey creation page
+            const surveyUrl = `https://online.syngenta.com/SurveyCreator?utm_source=dashboard&utm_medium=web&utm_campaign=survey_creation&username=${encodeURIComponent(currentUser)}`;
+            window.open(surveyUrl, '_blank');
+        }
+        
+        function editSurvey(id) {
+            // Open edit survey functionality
+            const editUrl = `https://online.syngenta.com/CreateSurvey?edit=${id}&username=${encodeURIComponent(currentUser)}`;
+            window.open(editUrl, '_blank');
+        }
+        
+        function viewSurvey(id) {
+            // Open survey preview
+            const viewUrl = `https://online.syngenta.com/globalsurvey?id=${id}`;
+            window.open(viewUrl, '_blank');
+        }
+        
+        function deleteSurvey(id) {
+            if (confirm('Are you sure you want to delete this survey?')) {
+                // Send delete request
+                const xhr = new XMLHttpRequest();
+                xhr.open('POST', 'https://online.syngenta.com/DeleteSurvey', true);
+                xhr.setRequestHeader('Content-Type', 'application/json');
+                
+                xhr.onload = function() {
+                    if (xhr.status === 200) {
+                        try {
+                            const response = JSON.parse(xhr.responseText);
+                            if (response.success) {
+                                alert('Survey deleted successfully!');
+                                loadSurveys(); // Reload the surveys table
+                            } else {
+                                alert('Error deleting survey: ' + (response.message || 'Unknown error'));
+                            }
+                        } catch (e) {
+                            alert('Error processing delete response');
+                        }
+                    } else {
+                        alert('Server error deleting survey');
+                    }
+                };
+                
+                xhr.onerror = function() {
+                    alert('Network error deleting survey');
+                };
+                
+                xhr.send(JSON.stringify({
+                    surveyId: id,
+                    username: currentUser
+                }));
+            }
+        }
+        
+        function togglePassword(fieldId) {
+            const field = document.getElementById(fieldId);
+            const button = field.nextElementSibling;
+            
+            if (field.type === 'password') {
+                field.type = 'text';
+                button.textContent = '🙈';
+            } else {
+                field.type = 'password';
+                button.textContent = '👁';
+            }
+        }
+        
+        // Updated function to load surveys from the pullsureveydetails endpoint
+        function loadSurveys() {
+            if (!currentUser) {
+                document.getElementById('surveysTableBody').innerHTML = '<tr><td colspan="9" style="text-align:center; color:#ef4444; font-style:italic;">User not logged in</td></tr>';
+                return;
+            }
+            
+            document.getElementById('surveysTableBody').innerHTML = '<tr><td colspan="9" style="text-align:center; color:#6b7280; font-style:italic;">Loading surveys...</td></tr>';
+            
+            // Call the pullsureveydetails endpoint
+            const xhr = new XMLHttpRequest();
+            xhr.open('GET', 'https://online.syngenta.com/pullsurveydetails', true);
+            
+            xhr.onload = function() {
+                if (xhr.status === 200) {
+                    try {
+                        const surveys = JSON.parse(xhr.responseText);
+                        if (surveys && surveys.length > 0) {
+                            renderSurveysTable(surveys);
+                        } else {
+                            document.getElementById('surveysTableBody').innerHTML = '<tr><td colspan="9" style="text-align:center; color:#6b7280; font-style:italic;">No surveys found</td></tr>';
+                        }
+                    } catch (e) {
+                        console.error('Error parsing surveys response:', e);
+                        document.getElementById('surveysTableBody').innerHTML = '<tr><td colspan="9" style="text-align:center; color:#ef4444; font-style:italic;">Error loading surveys - Invalid JSON response</td></tr>';
+                    }
+                } else {
+                    console.error('Server returned status:', xhr.status);
+                    document.getElementById('surveysTableBody').innerHTML = '<tr><td colspan="9" style="text-align:center; color:#ef4444; font-style:italic;">Server error loading surveys (Status: ' + xhr.status + ')</td></tr>';
+                }
+            };
+            
+            xhr.onerror = function() {
+                console.error('Network error loading surveys');
+                document.getElementById('surveysTableBody').innerHTML = '<tr><td colspan="9" style="text-align:center; color:#ef4444; font-style:italic;">Network error loading surveys</td></tr>';
+            };
+            
+            xhr.send();
+        }
+        
+        // Updated function to render surveys table with actual data
+        function renderSurveysTable(surveys) {
+            let tableHTML = '';
+            
+            surveys.forEach(survey => {
+                // Format the date if available
+                let formattedDate = 'N/A';
+                if (survey.CreatedDate) {
+                    try {
+                        // Handle the date format from the API response
+                        formattedDate = survey.CreatedDate;
+                    } catch (e) {
+                        formattedDate = survey.CreatedDate;
+                    }
+                }
+                
+                // Show all action buttons as available for demonstration
+                // You can add logic here to control permissions based on user roles
+                const canEdit = true;
+                const canView = true;
+                const canDelete = true;
+                
+                tableHTML += `
+                    <tr>
+                        <td title="${survey.SurveyName || 'Untitled'}">${survey.SurveyName || 'Untitled'}</td>
+                        <td title="${survey.SurveyId || 'N/A'}">${survey.SurveyId || 'N/A'}</td>
+                        <td title="${formattedDate}">${formattedDate}</td>
+                        <td title="${survey.BU || 'N/A'}">${survey.BU || 'N/A'}</td>
+                        <td title="${survey.Country || 'N/A'}">${survey.Country || 'N/A'}</td>
+                        <td title="${survey.CreatedBy || 'N/A'}">${survey.CreatedBy || 'N/A'}</td>
+                        <td>
+                            ${canEdit ? `<button class="action-btn btn-edit" onclick="editSurvey('${survey.SurveyId || ''}')" title="Edit Survey">Edit</button>` : `<span style="color:#6b7280; font-style:italic;">No access</span>`}
+                        </td>
+                        <td>
+                            ${canView ? `<button class="action-btn btn-view" onclick="viewSurvey('${survey.SurveyId || ''}')" title="View Survey">View</button>` : `<span style="color:#6b7280; font-style:italic;">No access</span>`}
+                        </td>
+                        <td>
+                            ${canDelete ? `<button class="action-btn btn-delete" onclick="deleteSurvey('${survey.SurveyId || ''}')" title="Delete Survey">Delete</button>` : `<span style="color:#6b7280; font-style:italic;">No access</span>`}
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            document.getElementById('surveysTableBody').innerHTML = tableHTML;
+        }
+        
+        // Updated signup form handler
+        document.getElementById('signupFormElement').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('signupUsername').value.trim();
+            const password = document.getElementById('signupPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            const country = document.getElementById('signupCountry').value;
+            const bu = document.getElementById('signupBU').value;
+            
+            // Clear previous errors
+            document.querySelectorAll('.error-message').forEach(error => {
+                error.style.display = 'none';
+            });
+            
+            let isValid = true;
+            
+            if (!username) {
+                document.getElementById('usernameError').style.display = 'block';
+                isValid = false;
+            }
+            
+            if (!password) {
+                document.getElementById('passwordError').style.display = 'block';
+                isValid = false;
+            }
+            
+            if (password !== confirmPassword) {
+                document.getElementById('confirmError').style.display = 'block';
+                isValid = false;
+            }
+            
+            if (!country) {
+                document.getElementById('countryError').style.display = 'block';
+                isValid = false;
+            }
+            
+            if (!bu) {
+                document.getElementById('buError').style.display = 'block';
+                isValid = false;
+            }
+            
+            if (isValid) {
+                // Save to signupLoginSurvey DE
+                const signupData = {
+                    username: username,
+                    password: password,
+                    country: country,
+                    bu: bu,
+                    status: 'active'
+                };
+                
+                // Send signup data to server
+                const xhr = new XMLHttpRequest();
+                xhr.open('POST', 'https://online.syngenta.com/SaveSignup', true);
+                xhr.setRequestHeader('Content-Type', 'application/json');
+                
+                xhr.onload = function() {
+                    if (xhr.status === 200) {
+                        try {
+                            const response = JSON.parse(xhr.responseText);
+                            if (response.success) {
+                                currentUser = username;
+                                userDetails = {
+                                    username: username,
+                                    country: country,
+                                    bu: bu
+                                };
+                                // Save user details to memory
+                                saveUserDetailsToMemory(userDetails);
+                                showPage('loginDashboard');
+                            } else {
+                                alert('Signup failed: ' + (response.message || 'Unknown error'));
+                            }
+                        } catch (e) {
+                            alert('Error processing signup response');
+                        }
+                    } else {
+                        alert('Server error during signup');
+                    }
+                };
+                
+                xhr.onerror = function() {
+                    alert('Network error during signup');
+                };
+                
+                xhr.send(JSON.stringify(signupData));
+            }
+        });
+        
+        // Updated login form handler
+        document.getElementById('loginFormElement').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('loginUsername').value.trim();
+            const password = document.getElementById('loginPassword').value;
+            
+            document.getElementById('loginError').style.display = 'none';
+            
+            if (!username || !password) {
+                document.getElementById('loginError').textContent = 'Please enter username and password';
+                document.getElementById('loginError').style.display = 'block';
+                return;
+            }
+            
+            // AJAX POST to authentication server
+            const xhr = new XMLHttpRequest();
+            xhr.open('POST', 'https://online.syngenta.com/SignupLoginServer', true);
+            xhr.setRequestHeader('Content-Type', 'application/json');
+            
+            xhr.onload = function() {
+                if (xhr.status === 200) {
+                    try {
+                        const response = JSON.parse(xhr.responseText);
+                        if (response.success) {
+                            currentUser = username;
+                            userDetails = {
+                                username: username,
+                                bu: response.bu || 'Unknown',
+                                country: response.country || 'Unknown'
+                            };
+                            // Save user details to memory
+                            saveUserDetailsToMemory(userDetails);
+                            console.log('User logged in successfully:', userDetails);
+                            console.log('User details saved to memory');
+                            showPage('loginDashboard');
+                        } else {
+                            document.getElementById('loginError').textContent = response.message || 'Invalid credentials';
+                            document.getElementById('loginError').style.display = 'block';
+                        }
+                    } catch (e) {
+                        console.error('Error parsing login response:', e);
+                        document.getElementById('loginError').textContent = 'Server response error';
+                        document.getElementById('loginError').style.display = 'block';
+                    }
+                } else {
+                    document.getElementById('loginError').textContent = 'Server error - please try again';
+                    document.getElementById('loginError').style.display = 'block';
+                }
+            };
+            
+            xhr.onerror = function() {
+                document.getElementById('loginError').textContent = 'Network error - please check connection';
+                document.getElementById('loginError').style.display = 'block';
+            };
+            
+            const payload = JSON.stringify({ username: username, password: password });
+            xhr.send(payload);
+        });
+        
+        // On page load, always show the auth page with signup form
+        document.addEventListener('DOMContentLoaded', function() {
+            showPage('authPage');
+            showSignup();
+        });
+    </script>
+</body>
+</html>

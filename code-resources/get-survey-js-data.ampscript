@@ -1,0 +1,69 @@
+<!-- CODE RESOURCE: getSurveyJSData -->
+<!-- Purpose: Retrieves survey JSON data from ENT.SurveyDetailsNew Data Extension -->
+<!-- URL: https://online.syngenta.com/getSurveyJSData -->
+
+%%[
+VAR @output, @rows, @rowCount, @surveyId, @surveyJson, @surveyJsonRaw, @createdDate, @surveyName, @country, @createdBy, @bu, @columnToFetch
+
+/* Get the survey ID from URL parameter */
+IF NOT EMPTY(RequestParameter('id')) THEN
+    SET @surveyId = RequestParameter('id')
+ELSE
+    /* Default survey ID if none provided */
+    SET @surveyId = 'a027417a-f9c3-423b-a191-27b295873549'
+ENDIF
+
+/* Get the column parameter to determine which JSON column to fetch */
+IF NOT EMPTY(RequestParameter('column')) THEN
+    SET @columnToFetch = RequestParameter('column')
+ELSE
+    /* Default to surveyjson if no column specified */
+    SET @columnToFetch = 'surveyjson'
+ENDIF
+
+/* Look up the survey details using the correct field name 'surveyid' (lowercase) */
+SET @rows = LookupRows("ENT.SurveyDetailsNew", "surveyid", @surveyId)
+SET @rowCount = RowCount(@rows)
+
+/* Check if we found the survey */
+IF @rowCount > 0 THEN
+    /* Get all the fields using the correct names */
+    SET @surveyJson = Field(Row(@rows, 1), "surveyjson")
+    SET @surveyJsonRaw = Field(Row(@rows, 1), "surveyjsonraw")
+    SET @createdDate = Field(Row(@rows, 1), "createddate")
+    SET @surveyName = Field(Row(@rows, 1), "surveyname")
+    SET @country = Field(Row(@rows, 1), "country")
+    SET @createdBy = Field(Row(@rows, 1), "createdby")
+    SET @bu = Field(Row(@rows, 1), "bu")
+    
+    /* Determine which JSON to return based on the column parameter */
+    IF @columnToFetch == 'surveyjsonraw' THEN
+        /* Return the raw JSON from surveyjsonraw column */
+        SET @output = @surveyJsonRaw
+    ELSE
+        /* Default: Return the processed JSON from surveyjson column */
+        SET @output = @surveyJson
+    ENDIF
+    
+    /* Check if the selected column has data */
+    IF EMPTY(@output) THEN
+        /* Selected column is empty - return error JSON */
+        SET @output = '{'
+        SET @output = Concat(@output, '"success": false, ')
+        SET @output = Concat(@output, '"message": "Survey data not found in ', @columnToFetch, ' column", ')
+        SET @output = Concat(@output, '"surveyId": "', @surveyId, '", ')
+        SET @output = Concat(@output, '"requestedColumn": "', @columnToFetch, '"')
+        SET @output = Concat(@output, '}')
+    ENDIF
+ELSE
+    /* Survey not found - return error JSON */
+    SET @output = '{'
+    SET @output = Concat(@output, '"success": false, ')
+    SET @output = Concat(@output, '"message": "Survey not found", ')
+    SET @output = Concat(@output, '"surveyId": "', @surveyId, '", ')
+    SET @output = Concat(@output, '"requestedColumn": "', @columnToFetch, '"')
+    SET @output = Concat(@output, '}')
+ENDIF
+]%%
+
+%%=v(@output)=%%

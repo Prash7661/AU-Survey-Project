@@ -1,0 +1,42 @@
+<!-- CODE RESOURCE: pullsurveydetails -->
+<!-- Purpose: Retrieves all survey details from ENT.SurveyDetailsNew Data Extension -->
+<!-- URL: https://online.syngenta.com/pullsurveydetails -->
+
+<script runat="server">
+Platform.Load("Core","1"); 
+
+var postedData = Platform.Request.GetPostData();
+var parsedData = Platform.Function.ParseJSON(postedData);
+var username = parsedData.username;
+
+// var stringifiedResult = Platform.Function.Stringify(parsedData);
+// Variable.SetValue("@stringifiedResult",stringifiedResult);
+// Variable.SetValue("@username",username);
+</script>
+
+%%[
+set @username = "syngenta2025"
+set @surveyRows = LookupOrderedRowsCS("ENT.SurveyDetailsNew",0,"createdby asc","createdby", @username)
+set @surveyCount = rowcount(@surveyRows)
+
+if @surveyCount > 0 then
+    Set @RJson1 = '['
+    for @i = 1 to @surveyCount do
+        set @survey = row(@surveyRows, @i)
+        set @SurveyName = field(@survey,"SurveyName")
+        set @SurveyId = field(@survey,"SurveyID")
+        set @CreatedDate = field(@survey,"CreatedDate")
+        set @BU = field(@survey,"BU") 
+        set @Country = field(@survey,"Country")
+        set @CreatedBy = field(@survey,"CreatedBy")
+        
+        Set @RJson1 = Concat(@RJson1,'{"SurveyName":"',@SurveyName,'","SurveyId":"',@SurveyId,'","CreatedDate":"',@CreatedDate,'","BU":"',@BU,'","Country":"',@Country,'","CreatedBy":"',@CreatedBy,'"},')
+    next @i
+    
+    SET @RJson = concat(Substring(@RJson1,1,Subtract(length(@RJson1),1)),']')
+else
+    Set @RJson = '{"RJson": "No Campaign Member available for selected campaign"}'
+endif
+]%%
+
+%%=v(@RJson)=%%
