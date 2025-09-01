@@ -60,26 +60,40 @@ graph TB
 ### Flow 1: User Registration & Login
 ```mermaid
 sequenceDiagram
-    User->>Landing Page: 1. Visit portal
-    User->>Landing Page: 2. Fill registration form
-    Landing Page->>SaveSignup API: 3. POST user data
+    User->>Login Page: 1. Visit portal
+    User->>Login Page: 2. Fill registration form
+    Login Page->>SaveSignup API: 3. POST user data
     SaveSignup API->>Database: 4. Store user
-    Database-->>Landing Page: 5. Success
-    Landing Page-->>User: 6. Show dashboard
+    Database-->>Login Page: 5. Success
+    Login Page-->>Dashboard: 6. Redirect to dashboard
 ```
 
 ### Flow 2: Create Survey
 ```mermaid
 sequenceDiagram
-    User->>Survey Creator: 1. Click "Create Survey"
-    User->>SurveyJS: 2. Design survey
-    SurveyJS->>Survey Creator: 3. Generate JSON
-    Survey Creator->>pullsurveydetails API: 4. Save survey
-    pullsurveydetails API->>Database: 5. Store survey
-    Database-->>User: 6. Return survey URL
+    User->>Dashboard: 1. Click "Create Survey"
+    Dashboard->>Survey Creator: 2. Open creator
+    User->>SurveyJS: 3. Design survey
+    SurveyJS->>Survey Creator: 4. Generate JSON
+    Survey Creator->>pullsurveydetails API: 5. Save survey
+    pullsurveydetails API->>Database: 6. Store survey
+    Database-->>User: 7. Return survey URL
 ```
 
-### Flow 3: Take Survey
+### Flow 3: Edit Survey
+```mermaid
+sequenceDiagram
+    User->>Dashboard: 1. Click "Edit Survey"
+    Dashboard->>Survey Creator: 2. Open with surveyId
+    Survey Creator->>GetSurveyJson API: 3. Load existing data
+    GetSurveyJson API->>Database: 4. Fetch survey JSON
+    Database-->>Survey Creator: 5. Return survey data
+    User->>SurveyJS: 6. Modify survey
+    Survey Creator->>pullsurveydetails API: 7. Update survey
+    pullsurveydetails API->>Database: 8. Update existing record
+```
+
+### Flow 4: Take Survey
 ```mermaid
 sequenceDiagram
     Respondent->>Survey Viewer: 1. Access survey URL
@@ -127,15 +141,18 @@ erDiagram
 ### File Structure
 ```
 📁 landing-pages/
-  ├── test-login-page.html     → Main portal (auth + dashboard)
+  ├── surveyjs-login.html      → Authentication page (login/signup)
+  ├── survey-summary.html      → Dashboard with survey management
   ├── survey-creator.html      → Survey builder interface
-  └── global-survey.html       → Survey taking interface
+  ├── global-survey.html       → Survey taking interface
+  └── test-login-page.html     → Legacy combined page
 
 📁 code-resources/
   ├── save-signup.js           → POST /register
   ├── signup-login-server.js   → POST /login
   ├── pull-survey-details.*    → GET/POST /surveys
   ├── get-survey-js-data.*     → GET /survey/{id}
+  ├── get-survey-json.js       → GET /survey/edit/{id}
   └── save-survey-results.js   → POST /responses
 ```
 
@@ -145,15 +162,17 @@ erDiagram
 | SaveSignup | POST | Register user | User details | Success/Error |
 | SignupLoginServer | POST | Login user | Credentials | User info + token |
 | pullsurveydetails | GET | List surveys | User ID | Survey list |
-| pullsurveydetails | POST | Save survey | Survey JSON | Survey ID + URL |
-| getSurveyJSData | GET | Get survey | Survey ID | Survey JSON |
+| pullsurveydetails | POST | Save/Update survey | Survey JSON | Survey ID + URL |
+| getSurveyJSData | GET | Get survey for viewing | Survey ID | Survey JSON |
+| GetSurveyJson | POST | Get survey for editing | Survey ID + User | Survey JSON |
 | saveSurveyResults | POST | Save response | Response data | Response ID |
 
 ### Data Flow Summary
-1. **User Registration**: Form → API → Database → Dashboard
-2. **Survey Creation**: Builder → JSON → API → Database → URL
-3. **Survey Taking**: URL → API → Database → Render → Submit → Store
-4. **Survey Management**: Dashboard → API → Database → Display
+1. **User Registration**: Login Page → API → Database → Dashboard Redirect
+2. **Survey Creation**: Dashboard → Builder → JSON → API → Database → URL
+3. **Survey Editing**: Dashboard → Builder → Load API → Modify → Update API → Database
+4. **Survey Taking**: URL → API → Database → Render → Submit → Store
+5. **Survey Management**: Dashboard → API → Database → Display
 
 ---
 

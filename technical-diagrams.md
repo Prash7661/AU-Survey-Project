@@ -4,20 +4,21 @@
 
 ```mermaid
 graph LR
-    A[Browser] --> B[SFMC Landing Page]
-    B --> C[JavaScript Code]
-    C --> D[SFMC Code Resource]
-    D --> E[Data Extension]
-    E --> F[Response JSON]
-    F --> C
-    C --> A
+    A[Browser] --> B[Login Page]
+    B --> C[Dashboard Page]
+    C --> D[Survey Creator]
+    D --> E[SFMC Code Resource]
+    E --> F[Data Extension]
+    F --> G[Survey Viewer]
+    G --> A
     
     style A fill:#e1f5fe
     style B fill:#f3e5f5
-    style C fill:#fff3e0
-    style D fill:#e8f5e8
-    style E fill:#fce4ec
-    style F fill:#f1f8e9
+    style C fill:#e8f5e8
+    style D fill:#fff3e0
+    style E fill:#e8f5e8
+    style F fill:#fce4ec
+    style G fill:#f1f8e9
 ```
 
 ## 🔧 API Implementation Pattern
@@ -51,13 +52,15 @@ graph TB
     subgraph "User Actions"
         UA1[Register/Login]
         UA2[Create Survey]
-        UA3[Take Survey]
+        UA3[Edit Survey]
+        UA4[Take Survey]
     end
     
     subgraph "Processing"
         P1[Validate Input]
         P2[Process Data]
         P3[Store/Retrieve]
+        P4[Update Data]
     end
     
     subgraph "Storage"
@@ -69,10 +72,12 @@ graph TB
     UA1 --> P1 --> P2 --> S1
     UA2 --> P1 --> P2 --> S2
     UA3 --> P3 --> S2
-    UA3 --> P2 --> S3
+    UA3 --> P4 --> S2
+    UA4 --> P3 --> S2
+    UA4 --> P2 --> S3
     
-    style UA1,UA2,UA3 fill:#e1f5fe
-    style P1,P2,P3 fill:#fff3e0
+    style UA1,UA2,UA3,UA4 fill:#e1f5fe
+    style P1,P2,P3,P4 fill:#fff3e0
     style S1,S2,S3 fill:#fce4ec
 ```
 

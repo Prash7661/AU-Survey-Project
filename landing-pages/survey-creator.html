@@ -11,7 +11,6 @@
     <script src="https://unpkg.com/survey-creator-js/survey-creator-js.min.js"></script>
     
     <style>
-        /* Spinner styles */
         .loading-overlay {
             position: fixed;
             top: 0;
@@ -67,14 +66,9 @@
             color: #6c757d;
             z-index: 1000;
         }
-        
-        .user-info strong {
-            color: #495057;
-        }
     </style>
 </head>
 <body>
-    <!-- User Info Display -->
     <div id="userInfo" class="user-info" style="display: none;">
         <div><strong>User:</strong> <span id="displayUsername">-</span></div>
         <div><strong>Country:</strong> <span id="displayCountry">-</span></div>
@@ -84,23 +78,33 @@
     <div id="surveyCreator" style="height: 100vh;"></div>
     
     <script>
-        // Global variables to store user details
         let userDetails = null;
+        let creator = null;
         
-        // Function to get user details from localStorage
+        function generateGUID() {
+            return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function(c) {
+                var r = Math.random() * 16 | 0, v = c == 'x' ? r : (r & 0x3 | 0x8);
+                return v.toString(16);
+            });
+        }
+        
+        function getUrlParameter(name) {
+            name = name.replace(/[\[]/, '\\[').replace(/[\]]/, '\\]');
+            const regex = new RegExp('[\\?&]' + name + '=([^&#]*)');
+            const results = regex.exec(location.search);
+            return results === null ? '' : decodeURIComponent(results[1].replace(/\+/g, ' '));
+        }
+        
         function getUserDetails() {
             try {
                 const userData = localStorage.getItem('syngenta_user_details');
-                if (userData) {
-                    return JSON.parse(userData);
-                }
+                return userData ? JSON.parse(userData) : null;
             } catch (e) {
                 console.error('Error parsing user details from localStorage:', e);
+                return null;
             }
-            return null;
         }
         
-        // Function to display user info
         function displayUserInfo() {
             userDetails = getUserDetails();
             if (userDetails) {
@@ -110,12 +114,9 @@
                 document.getElementById('userInfo').style.display = 'block';
             } else {
                 console.warn('No user details found in localStorage');
-                // Optionally redirect to login page
-                // window.location.href = 'https://online.syngenta.com/TestLoginPage';
             }
         }
         
-        // Remove any existing loading overlays when the page loads
         window.addEventListener('pageshow', function(event) {
             const existingOverlay = document.getElementById('loadingOverlay');
             if (existingOverlay) {
@@ -123,57 +124,7 @@
             }
         });
         
-        const creatorOptions = {
-            autoSaveEnabled: true,
-            collapseOnDrag: true
-        };
-        
-        const creator = new SurveyCreator.SurveyCreator(creatorOptions);
-        
-        document.addEventListener("DOMContentLoaded", function() {
-            // Display user info
-            displayUserInfo();
-            
-            // Check for existing overlays on DOM content loaded
-            const existingOverlay = document.getElementById('loadingOverlay');
-            if (existingOverlay) {
-                existingOverlay.parentNode.removeChild(existingOverlay);
-            }
-            
-            creator.render(document.getElementById("surveyCreator"));
-            
-            // Wait for the survey elements to be fully rendered
-            setTimeout(() => {
-                // Add click event listener to the save button
-                const saveButton = document.getElementById("sv-nav-complete");
-                if (saveButton) {
-                    saveButton.addEventListener("click", function() {
-                        saveSurveyToMarketingCloud();
-                    });
-                } else {
-                    console.error("Save button with ID 'sv-nav-complete' not found. It might be rendered dynamically later.");
-                    // Alternative approach: use mutation observer to detect when the button is added
-                    const observer = new MutationObserver((mutations, obs) => {
-                        const saveButton = document.getElementById("sv-nav-complete");
-                        if (saveButton) {
-                            saveButton.addEventListener("click", function() {
-                                saveSurveyToMarketingCloud();
-                            });
-                            obs.disconnect();
-                        }
-                    });
-                    
-                    observer.observe(document.body, {
-                        childList: true,
-                        subtree: true
-                    });
-                }
-            }, 1000);
-        });
-        
-        // Function to create and show loading spinner
-        function showLoadingSpinner(message = "Saving survey to Marketing Cloud...") {
-            // First, remove any existing overlays
+        function showLoadingSpinner(message = "Loading survey...") {
             const existingOverlay = document.getElementById('loadingOverlay');
             if (existingOverlay) {
                 existingOverlay.parentNode.removeChild(existingOverlay);
@@ -201,43 +152,132 @@
             return overlay;
         }
         
-        // Function to save survey to Marketing Cloud Data Extension via Code Resource
+        function loadSurveyData(surveyId) {
+            const loadingOverlay = showLoadingSpinner();
+            
+            const xhr = new XMLHttpRequest();
+            xhr.open('POST', 'https://online.syngenta.com/GetSurveyJson', true);
+            xhr.setRequestHeader('Content-Type', 'application/json');
+            
+            xhr.onload = function() {
+                if (xhr.status === 200) {
+                    try {
+                        const response = JSON.parse(xhr.responseText);
+                        console.log('Loaded survey JSON:', response.surveyJson); // Log for debugging
+                        
+                        if (response.success && response.surveyJson) {
+                            setTimeout(() => { // Delay to ensure creator is ready
+                                creator.JSON = response.surveyJson;
+                                creator.activeTab = "designer";
+                            }, 500);
+                            document.body.removeChild(loadingOverlay);
+                        } else {
+                            alert('Error loading survey: ' + (response.message || 'No data found'));
+                            document.body.removeChild(loadingOverlay);
+                        }
+                    } catch (e) {
+                        console.error('Client parsing error:', e);
+                        alert('Error parsing survey JSON: ' + e.message);
+                        document.body.removeChild(loadingOverlay);
+                    }
+                } else {
+                    alert('Server error loading survey: Status ' + xhr.status);
+                    document.body.removeChild(loadingOverlay);
+                }
+            };
+            
+            xhr.onerror = function() {
+                alert('Network error loading survey');
+                document.body.removeChild(loadingOverlay);
+            };
+            
+            xhr.send(JSON.stringify({ 
+                surveyId: surveyId, 
+                username: getUserDetails()?.username 
+            }));
+        }
+        
+        document.addEventListener("DOMContentLoaded", function() {
+            displayUserInfo();
+            
+            const existingOverlay = document.getElementById('loadingOverlay');
+            if (existingOverlay) {
+                existingOverlay.parentNode.removeChild(existingOverlay);
+            }
+            
+            const creatorOptions = {
+                autoSaveEnabled: true,
+                collapseOnDrag: true,
+                showJSONEditorTab: true
+            };
+            
+            creator = new SurveyCreator.SurveyCreator(creatorOptions);
+            creator.render(document.getElementById("surveyCreator"));
+            
+            const surveyId = getUrlParameter('surveyId');
+            const editMode = getUrlParameter('edit') === 'true';
+            
+            if (editMode && surveyId) {
+                loadSurveyData(surveyId);
+            } else {
+                creator.JSON = {
+                    title: "New Survey",
+                    pages: [{ name: "page1", elements: [] }]
+                };
+                creator.activeTab = "designer";
+            }
+            
+            setTimeout(() => {
+                const saveButton = document.getElementById("sv-nav-complete");
+                if (saveButton) {
+                    saveButton.addEventListener("click", function() {
+                        saveSurveyToMarketingCloud();
+                    });
+                } else {
+                    const observer = new MutationObserver((mutations, obs) => {
+                        const saveButton = document.getElementById("sv-nav-complete");
+                        if (saveButton) {
+                            saveButton.addEventListener("click", function() {
+                                saveSurveyToMarketingCloud();
+                            });
+                            obs.disconnect();
+                        }
+                    });
+                    
+                    observer.observe(document.body, {
+                        childList: true,
+                        subtree: true
+                    });
+                }
+            }, 1000);
+        });
+        
         function saveSurveyToMarketingCloud() {
-            // Get user details from localStorage
             const currentUserDetails = getUserDetails();
             if (!currentUserDetails) {
                 alert('User details not found. Please login again.');
-                window.location.href = 'https://online.syngenta.com/TestLoginPage';
+                window.location.href = 'https://online.syngenta.com/surveyjs-login';
                 return;
             }
             
-            // Get the survey data
-            const surveyData = creator.survey.toJSON();
+            const surveyData = creator.JSON;
             const surveyName = surveyData.title || "Untitled Survey";
             const timestamp = new Date().toISOString();
+            const surveyId = getUrlParameter('surveyId') || generateGUID();
             
-            // Prepare enhanced data for the Code Resource including user details
             const postData = {
-                // Keep original survey data nested under surveyData property
                 surveyData: surveyData,
-                // Survey metadata
                 surveyName: surveyName,
                 timestamp: timestamp,
-                // User details from localStorage
                 createdBy: currentUserDetails.username,
                 country: currentUserDetails.country,
                 bu: currentUserDetails.bu,
-                // Also include at root level for backward compatibility
                 title: surveyData.title,
-                id: surveyData.id
+                id: surveyId
             };
             
-            // Show loading indicator
-            const loadingOverlay = showLoadingSpinner();
+            const loadingOverlay = showLoadingSpinner("Saving survey...");
             
-            console.log("Sending enhanced data with user details:", postData);
-            
-            // Using your specific Marketing Cloud Code Resource URL
             fetch('https://online.syngenta.com/pullsureveydetails', {
                 method: 'POST',
                 headers: {
@@ -246,35 +286,25 @@
                 body: JSON.stringify(postData)
             })
             .then(response => {
-                if (!response.ok) {
-                    throw new Error('Network response was not ok');
-                }
+                if (!response.ok) throw new Error('Network response was not ok: ' + response.status);
                 return response.json();
             })
             .then(data => {
-                console.log('Survey saved successfully:', data);
-                
-                // Update spinner text
                 const spinnerText = loadingOverlay.querySelector('.spinner-text');
-                if (spinnerText) {
-                    spinnerText.textContent = "Redirecting to survey...";
-                }
+                if (spinnerText) spinnerText.textContent = "Redirecting to survey...";
                 
-                if (data.surveyId && data.url) {
-                    // Set a flag in sessionStorage before redirecting
+                if (data.success && data.url) {
                     sessionStorage.setItem('redirecting', 'true');
-                    // Don't remove the overlay, just redirect
                     window.location.href = data.url;
                 } else {
-                    // Only remove the overlay if we're not redirecting
                     document.body.removeChild(loadingOverlay);
-                    alert('Survey saved successfully!');
+                    alert('Survey saved successfully! ID: ' + data.surveyId);
                 }
             })
             .catch(error => {
-                console.error('Error saving survey to Marketing Cloud:', error);
+                console.error('Error saving survey:', error);
                 document.body.removeChild(loadingOverlay);
-                alert('Failed to save survey to Marketing Cloud. Please try again.');
+                alert('Failed to save survey: ' + error.message);
             });
         }
     </script>

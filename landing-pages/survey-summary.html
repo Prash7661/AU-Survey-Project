@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Syngenta Survey Portal - Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f8f9fa;
+            min-height: 100vh;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+        
+        .logo-section {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        
+        .syngenta-logo {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+        
+        .description {
+            color: #6b7280;
+            font-size: 18px;
+            font-weight: 400;
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.5;
+        }
+        
+        .dashboard-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            border: 1px solid #e5e7eb;
+        }
+        
+        .dashboard-title {
+            color: #1f2937;
+            font-size: 28px;
+            margin-bottom: 30px;
+            text-align: center;
+            font-weight: 600;
+        }
+        
+        .create-survey-section {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 40px;
+            background: #f9fafb;
+            border-radius: 12px;
+            border: 1px solid #e5e7eb;
+        }
+        
+        .btn {
+            padding: 14px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 5px;
+        }
+        
+        .btn-secondary {
+            background: #22c55e;
+            color: white;
+            padding: 16px 32px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(34, 197, 94, 0.3);
+        }
+        
+        .btn-secondary:hover {
+            background: #16a34a;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(34, 197, 94, 0.4);
+        }
+        
+        .refresh-btn {
+            background: #6b7280;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-left: 20px;
+            transition: all 0.3s ease;
+        }
+        
+        .refresh-btn:hover {
+            background: #4b5563;
+            transform: translateY(-1px);
+        }
+        
+        .surveys-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 30px;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            border: 1px solid #e5e7eb;
+        }
+        
+        .surveys-table th {
+            background: #f9fafb;
+            color: #374151;
+            padding: 16px 12px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 14px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        
+        .surveys-table td {
+            padding: 16px 12px;
+            border-bottom: 1px solid #f3f4f6;
+            vertical-align: middle;
+            font-size: 14px;
+        }
+        
+        .surveys-table tr:hover {
+            background: #f9fafb;
+        }
+        
+        .action-btn {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 500;
+            cursor: pointer;
+            margin: 0 2px;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-edit {
+            background: #f59e0b;
+            color: white;
+        }
+        
+        .btn-view {
+            background: #3b82f6;
+            color: white;
+        }
+        
+        .btn-delete {
+            background: #ef4444;
+            color: white;
+        }
+        
+        .action-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+        }
+        
+        .logout-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: transparent;
+            color: #6b7280;
+            border: 1px solid #d1d5db;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        
+        .logout-btn:hover {
+            background: #f3f4f6;
+            color: #374151;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #6b7280;
+            font-style: italic;
+        }
+        
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            color: #6b7280;
+            font-size: 14px;
+        }
+        
+        .error-message {
+            text-align: center;
+            padding: 20px;
+            color: #ef4444;
+            font-style: italic;
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        
+        .debug-info {
+            background: #f0f9ff;
+            border: 1px solid #0ea5e9;
+            color: #0c4a6e;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 6px;
+            font-size: 12px;
+            font-family: monospace;
+        }
+        
+        @media (max-width: 768px) {
+            .container { 
+                padding: 20px 15px; 
+            }
+            
+            .dashboard-container { 
+                padding: 20px; 
+            }
+            
+            .surveys-table { 
+                font-size: 12px; 
+            }
+            
+            .surveys-table th, 
+            .surveys-table td { 
+                padding: 8px 6px; 
+            }
+            
+            .action-btn { 
+                padding: 4px 8px; 
+                font-size: 10px; 
+            }
+            
+            .logout-btn { 
+                position: static; 
+                display: block; 
+                margin: 0 auto 20px; 
+                width: auto; 
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <button class="logout-btn" onclick="logout()">Logout</button>
+        
+        <div class="logo-section">
+            <div class="syngenta-logo">
+                <img src="https://trinity.syngentagroup.com/m/46640f7f55eaed74/original/Syngentagrouplogoinenglish-png.png" alt="syngenta logo" width="250" height="100">
+            </div>
+            <div class="description">
+                Survey Management Dashboard - Create, manage, and analyze surveys with precision and ease.
+            </div>
+        </div>
+        
+        <div class="dashboard-container">
+            <h2 class="dashboard-title">Survey Management Dashboard</h2>
+            
+            <div id="debugInfo" class="debug-info" style="display: none;"></div>
+            
+            <div class="create-survey-section">
+                <button class="btn btn-secondary" onclick="createSurvey()" style="width: auto;">Create New Survey</button>
+                <button class="refresh-btn" onclick="loadSurveys()">Refresh Surveys</button>
+                <button class="refresh-btn" onclick="toggleDebug()">Toggle Debug</button>
+            </div>
+            
+            <table class="surveys-table" id="surveysTable">
+                <thead>
+                    <tr>
+                        <th>Survey Name</th>
+                        <th>Survey ID</th>
+                        <th>Created Date</th>
+                        <th>BU</th>
+                        <th>Country</th>
+                        <th>Created By</th>
+                        <th>Edit</th>
+                        <th>View</th>
+                        <th>Delete</th>
+                    </tr>
+                </thead>
+                <tbody id="surveysTableBody">
+                    <tr>
+                        <td colspan="9" class="loading">Loading surveys...</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="footer">
+            <p>© 2025 Syngenta. All rights reserved.</p>
+        </div>
+    </div>
+    
+    <script>
+        let currentUser = null;
+        let userDetails = null;
+        let debugMode = false;
+        
+        function addDebugInfo(message) {
+            if (debugMode) {
+                const debugDiv = document.getElementById('debugInfo');
+                debugDiv.innerHTML += new Date().toLocaleTimeString() + ': ' + message + '<br>';
+                debugDiv.style.display = 'block';
+                console.log('DEBUG:', message);
+            }
+        }
+        
+        function toggleDebug() {
+            debugMode = !debugMode;
+            const debugDiv = document.getElementById('debugInfo');
+            if (!debugMode) {
+                debugDiv.style.display = 'none';
+                debugDiv.innerHTML = '';
+            } else {
+                debugDiv.style.display = 'block';
+                addDebugInfo('Debug mode enabled');
+            }
+        }
+        
+        function getUrlParameter(name) {
+            name = name.replace(/[\[]/, '\\[').replace(/[\]]/, '\\]');
+            const regex = new RegExp('[\\?&]' + name + '=([^&#]*)');
+            const results = regex.exec(location.search);
+            return results === null ? '' : decodeURIComponent(results[1].replace(/\+/g, ' '));
+        }
+        
+        function fetchUserDetails(username) {
+            addDebugInfo('Fetching user details for: ' + username);
+            userDetails = { username: username, country: '', bu: '' };
+            
+            const xhr = new XMLHttpRequest();
+            xhr.open('POST', 'https://online.syngenta.com/GetUserDetails', true);
+            xhr.setRequestHeader('Content-Type', 'application/json');
+            
+            xhr.onload = function() {
+                addDebugInfo('GetUserDetails response status: ' + xhr.status);
+                if (xhr.status === 200) {
+                    try {
+                        const response = JSON.parse(xhr.responseText);
+                        if (response.success && response.user) {
+                            userDetails = {
+                                username: response.user.username || username,
+                                country: response.user.country || 'Unknown',
+                                bu: response.user.bu || response.user.businessUnit || 'Unknown'
+                            };
+                            addDebugInfo('User details fetched successfully');
+                        } else {
+                            addDebugInfo('GetUserDetails failed: ' + (response.message || 'Unknown error'));
+                            tryAlternativeUserInfo(username);
+                            return;
+                        }
+                    } catch (e) {
+                        addDebugInfo('Error parsing GetUserDetails response: ' + e.message);
+                        tryAlternativeUserInfo(username);
+                        return;
+                    }
+                } else {
+                    addDebugInfo('GetUserDetails server error: ' + xhr.status);
+                    tryAlternativeUserInfo(username);
+                    return;
+                }
+                loadSurveys();
+            };
+            
+            xhr.onerror = function() {
+                addDebugInfo('GetUserDetails network error');
+                tryAlternativeUserInfo(username);
+            };
+            
+            xhr.send(JSON.stringify({ username: username }));
+        }
+        
+        function tryAlternativeUserInfo(username) {
+            addDebugInfo('Trying alternative user info method');
+            const xhr2 = new XMLHttpRequest();
+            xhr2.open('GET', `https://online.syngenta.com/getUserProfile?username=${encodeURIComponent(username)}`, true);
+            
+            xhr2.onload = function() {
+                if (xhr2.status === 200) {
+                    try {
+                        const profile = JSON.parse(xhr2.responseText);
+                        userDetails = {
+                            username: username,
+                            country: profile.country || 'Unknown',
+                            bu: profile.bu || profile.businessUnit || 'Unknown'
+                        };
+                        addDebugInfo('Alternative user info fetched successfully');
+                    } catch (e) {
+                        addDebugInfo('Alternative user info parse error: ' + e.message);
+                        setDefaultUserInfo(username);
+                    }
+                } else {
+                    addDebugInfo('Alternative user info failed: ' + xhr2.status);
+                    setDefaultUserInfo(username);
+                }
+                loadSurveys();
+            };
+            
+            xhr2.onerror = function() {
+                addDebugInfo('Alternative user info network error');
+                setDefaultUserInfo(username);
+                loadSurveys();
+            };
+            
+            xhr2.send();
+        }
+        
+        function setDefaultUserInfo(username) {
+            userDetails = { username: username, country: 'Unknown', bu: 'Unknown' };
+            addDebugInfo('Using default user info');
+        }
+        
+        function logout() {
+            window.location.href = 'https://online.syngenta.com/surveyjs-login';
+        }
+        
+        function createSurvey() {
+            if (!currentUser) {
+                alert('User session not found. Please log in again.');
+                logout();
+                return;
+            }
+            
+            const surveyUrl = `https://online.syngenta.com/SurveyCreator?utm_source=dashboard&utm_medium=web&utm_campaign=survey_creation&username=${encodeURIComponent(currentUser)}`;
+            window.open(surveyUrl, '_blank');
+        }
+        
+        function editSurvey(id) {
+            if (!currentUser) {
+                alert('User session not found. Please log in again.');
+                logout();
+                return;
+            }
+            
+            const editUrl = `https://online.syngenta.com/SurveyCreator?edit=true&surveyId=${encodeURIComponent(id)}&username=${encodeURIComponent(currentUser)}`;
+            window.open(editUrl, '_blank');
+        }
+        
+        function viewSurvey(id) {
+            const viewUrl = `https://online.syngenta.com/globalsurvey?id=${id}`;
+            window.open(viewUrl, '_blank');
+        }
+        
+        function deleteSurvey(id) {
+            if (confirm('Are you sure you want to delete this survey?')) {
+                addDebugInfo('Attempting to delete survey: ' + id);
+                const xhr = new XMLHttpRequest();
+                xhr.open('POST', 'https://online.syngenta.com/DeleteSurvey', true);
+                xhr.setRequestHeader('Content-Type', 'application/json');
+                
+                xhr.onload = function() {
+                    addDebugInfo('DeleteSurvey response status: ' + xhr.status);
+                    if (xhr.status === 200) {
+                        try {
+                            const response = JSON.parse(xhr.responseText);
+                            if (response.success) {
+                                alert('Survey deleted successfully!');
+                                loadSurveys();
+                            } else {
+                                alert('Error deleting survey: ' + (response.message || 'Unknown error'));
+                            }
+                        } catch (e) {
+                            alert('Error processing delete response');
+                        }
+                    } else {
+                        alert('Server error deleting survey');
+                    }
+                };
+                
+                xhr.onerror = function() {
+                    addDebugInfo('DeleteSurvey network error');
+                    alert('Network error deleting survey');
+                };
+                
+                xhr.send(JSON.stringify({
+                    surveyId: id,
+                    username: currentUser
+                }));
+            }
+        }
+        
+        function loadSurveys() {
+            addDebugInfo('Loading surveys for user: ' + currentUser);
+            if (!currentUser) {
+                addDebugInfo('No current user found');
+                document.getElementById('surveysTableBody').innerHTML = '<tr><td colspan="9" style="text-align:center; color:#ef4444; font-style:italic;">User not logged in</td></tr>';
+                return;
+            }
+            
+            document.getElementById('surveysTableBody').innerHTML = '<tr><td colspan="9" style="text-align:center; color:#6b7280; font-style:italic;">Loading surveys...</td></tr>';
+            
+            const xhr = new XMLHttpRequest();
+            xhr.open('POST', 'https://online.syngenta.com/pullsurveydetails', true);
+            xhr.setRequestHeader('Content-Type', 'application/json');
+            xhr.timeout = 30000;
+            
+            xhr.onload = function() {
+                addDebugInfo('pullsurveydetails response status: ' + xhr.status);
+                if (xhr.status === 200) {
+                    try {
+                        const surveys = JSON.parse(xhr.responseText);
+                        addDebugInfo('Parsed surveys count: ' + (surveys ? surveys.length : 0));
+                        
+                        if (surveys && Array.isArray(surveys) && surveys.length > 0) {
+                            addDebugInfo('Surveys found for user: ' + surveys.length);
+                            renderSurveysTable(surveys);
+                        } else if (surveys && !Array.isArray(surveys)) {
+                            addDebugInfo('Response is not an array: ' + typeof surveys);
+                            document.getElementById('surveysTableBody').innerHTML = '<tr><td colspan="9" style="text-align:center; color:#ef4444; font-style:italic;">Invalid response format - expected array</td></tr>';
+                        } else {
+                            addDebugInfo('No surveys found in response');
+                            document.getElementById('surveysTableBody').innerHTML = '<tr><td colspan="9" style="text-align:center; color:#6b7280; font-style:italic;">No surveys found for current user</td></tr>';
+                        }
+                    } catch (e) {
+                        addDebugInfo('JSON parse error: ' + e.message);
+                        document.getElementById('surveysTableBody').innerHTML = '<tr><td colspan="9" style="text-align:center; color:#ef4444; font-style:italic;">Error loading surveys - Invalid JSON response</td></tr>';
+                    }
+                } else {
+                    addDebugInfo('Server error status: ' + xhr.status);
+                    document.getElementById('surveysTableBody').innerHTML = '<tr><td colspan="9" style="text-align:center; color:#ef4444; font-style:italic;">Server error loading surveys (Status: ' + xhr.status + ')</td></tr>';
+                }
+            };
+            
+            xhr.ontimeout = function() {
+                addDebugInfo('Request timeout');
+                document.getElementById('surveysTableBody').innerHTML = '<tr><td colspan="9" style="text-align:center; color:#ef4444; font-style:italic;">Request timeout - please try again</td></tr>';
+            };
+            
+            xhr.onerror = function() {
+                addDebugInfo('Network error loading surveys');
+                document.getElementById('surveysTableBody').innerHTML = '<tr><td colspan="9" style="text-align:center; color:#ef4444; font-style:italic;">Network error loading surveys</td></tr>';
+            };
+            
+            const requestData = { username: currentUser };
+            addDebugInfo('Sending request data: ' + JSON.stringify(requestData));
+            xhr.send(JSON.stringify(requestData));
+        }
+        
+        function renderSurveysTable(surveys) {
+            addDebugInfo('Rendering ' + surveys.length + ' surveys');
+            let tableHTML = '';
+            
+            surveys.forEach((survey, index) => {
+                addDebugInfo('Survey ' + index + ': ' + JSON.stringify(survey));
+                
+                let formattedDate = survey.CreatedDate || 'N/A';
+                const canEdit = true;
+                const canView = true;
+                const canDelete = true;
+                
+                tableHTML += `
+                    <tr>
+                        <td title="${survey.SurveyName || 'Untitled'}">${survey.SurveyName || 'Untitled'}</td>
+                        <td title="${survey.SurveyId || 'N/A'}">${survey.SurveyId || 'N/A'}</td>
+                        <td title="${formattedDate}">${formattedDate}</td>
+                        <td title="${survey.BU || 'N/A'}">${survey.BU || 'N/A'}</td>
+                        <td title="${survey.Country || 'N/A'}">${survey.Country || 'N/A'}</td>
+                        <td title="${survey.CreatedBy || 'N/A'}">${survey.CreatedBy || 'N/A'}</td>
+                        <td>
+                            ${canEdit ? `<button class="action-btn btn-edit" onclick="editSurvey('${survey.SurveyId || ''}')" title="Edit Survey">Edit</button>` : `<span style="color:#6b7280; font-style:italic;">No access</span>`}
+                        </td>
+                        <td>
+                            ${canView ? `<button class="action-btn btn-view" onclick="viewSurvey('${survey.SurveyId || ''}')" title="View Survey">View</button>` : `<span style="color:#6b7280; font-style:italic;">No access</span>`}
+                        </td>
+                        <td>
+                            ${canDelete ? `<button class="action-btn btn-delete" onclick="deleteSurvey('${survey.SurveyId || ''}')" title="Delete Survey">Delete</button>` : `<span style="color:#6b7280; font-style:italic;">No access</span>`}
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            document.getElementById('surveysTableBody').innerHTML = tableHTML;
+            addDebugInfo('Table rendered successfully');
+        }
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            addDebugInfo('Page loaded, initializing...');
+            
+            const username = getUrlParameter('username');
+            addDebugInfo('Username from URL: ' + username);
+            
+            if (!username) {
+                addDebugInfo('No username found in URL');
+                document.getElementById('surveysTableBody').innerHTML = `
+                    <tr>
+                        <td colspan="9" class="error-message">
+                            No user session found. Redirecting to login page...
+                        </td>
+                    </tr>
+                `;
+                setTimeout(() => {
+                    window.location.href = 'https://online.syngenta.com/surveyjs-login';
+                }, 2000);
+                return;
+            }
+            
+            currentUser = username;
+            addDebugInfo('Current user set to: ' + currentUser);
+            fetchUserDetails(username);
+        });
+        
+        function validateUserSession() {
+            const xhr = new XMLHttpRequest();
+            xhr.open('POST', 'https://online.syngenta.com/validateSession', true);
+            xhr.setRequestHeader('Content-Type', 'application/json');
+            
+            xhr.onload = function() {
+                if (xhr.status === 200) {
+                    try {
+                        const response = JSON.parse(xhr.responseText);
+                        if (!response.valid) {
+                            addDebugInfo('Session invalid, redirecting to login');
+                            alert('Your session has expired. Please log in again.');
+                            logout();
+                        }
+                    } catch (e) {
+                        addDebugInfo('Session validation parse error: ' + e.message);
+                    }
+                }
+            };
+            
+            xhr.send(JSON.stringify({ username: currentUser }));
+        }
+    </script>
+</body>
+</html>

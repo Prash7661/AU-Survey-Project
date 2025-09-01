@@ -7,6 +7,7 @@ A comprehensive survey management system built on Salesforce Marketing Cloud, en
 The Syngenta Survey Portal is a web-based application that allows Syngenta employees to:
 - Register and authenticate with their credentials
 - Create interactive surveys using SurveyJS
+- Edit existing surveys with full functionality
 - Manage existing surveys (view, edit, delete)
 - Collect and store survey responses
 - Track survey analytics and user engagement
@@ -28,19 +29,23 @@ The system is built using:
 ```
 syngenta-survey-portal/
 ├── landing-pages/
-│   ├── test-login-page.html          # Main authentication and dashboard page
-│   ├── survey-creator.html           # Survey creation interface
-│   └── global-survey.html            # Survey rendering and response collection
+│   ├── surveyjs-login.html           # Authentication page (login/signup)
+│   ├── survey-summary.html           # Dashboard with survey management
+│   ├── survey-creator.html           # Survey creation/editing interface
+│   ├── global-survey.html            # Survey rendering and response collection
+│   └── test-login-page.html          # Legacy combined auth/dashboard page
 ├── code-resources/
 │   ├── save-signup.js                # User registration endpoint
 │   ├── signup-login-server.js        # User authentication endpoint
 │   ├── get-surveys.ampscript         # Retrieve user surveys
 │   ├── pull-survey-details.ampscript # Retrieve all survey details
-│   ├── pull-survey-details-save.js   # Save survey definitions
+│   ├── pull-survey-details-save.js   # Save/update survey definitions
 │   ├── get-survey-js-data.ampscript  # Retrieve survey JSON data
+│   ├── get-survey-json.js            # Get survey JSON for editing
 │   └── save-survey-results.js        # Save survey responses
 ├── README.md                         # Project documentation
-└── workflow-diagram.md               # System workflow visualization
+├── workflow-diagram.md               # Developer-friendly system diagrams
+└── technical-diagrams.md             # Technical implementation guide
 ```
 
 ## Detailed Project Flow
